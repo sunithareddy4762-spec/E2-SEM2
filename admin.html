@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E2 - SEM2 | Admin Login</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">E2</div>
+            <h1>Welcome Admin</h1>
+            <p>Manage your E2 - SEM2 Study Portal</p>
+
+            <form id="loginForm">
+                <label>Email Address</label>
+                <input type="email" id="email"
+                    placeholder="Enter admin email" required>
+
+                <label>Password</label>
+                <input type="password" id="password"
+                    placeholder="Enter password" required>
+
+                <button type="submit" id="loginBtn">
+                    Login to Dashboard
+                </button>
+
+                <p id="message"></p>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

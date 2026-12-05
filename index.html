@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E2 - SEM2 | Learning Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="logo">
+            <div class="logo-icon">E2</div>
+            <div>
+                <h2>E2 - SEM2</h2>
+                <span>LEARNING HUB</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#home" class="active">Home</a>
+            <a href="#subjects">Subjects</a>
+            <a href="#uploads">Latest Uploads</a>
+        </nav>
+
+        <a href="#subjects" class="nav-btn">
+            Explore <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                <i class="fa-solid fa-graduation-cap"></i>
+                WELCOME TO YOUR SEMESTER
+            </span>
+
+            <h1>
+                Learn Better.<br>
+                <span>Grow Smarter.</span>
+            </h1>
+
+            <p>
+                Your complete E2 - SEM2 study destination.
+                Access subject notes, lab materials,
+                and study resources all in one place.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#subjects" class="primary-btn">
+                    Explore Subjects
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+                <a href="#uploads" class="secondary-btn">
+                    Latest Notes
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <h2>08</h2>
+                    <span>Subjects</span>
+                </div>
+
+                <div>
+                    <h2>48</h2>
+                    <span>Units</span>
+                </div>
+
+                <div>
+                    <h2>∞</h2>
+                    <span>Learning</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="floating-card card-one">
+                <i class="fa-solid fa-book-open"></i>
+                <div>
+                    <h4>Study Materials</h4>
+                    <span>Everything in one place</span>
+                </div>
+            </div>
+
+            <div class="main-illustration">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2>Study Smart</h2>
+                <p>Make Every Day Count!</p>
+            </div>
+
+            <div class="floating-card card-two">
+                <i class="fa-solid fa-file-pdf"></i>
+                <div>
+                    <h4>PDF Notes</h4>
+                    <span>Learn Anywhere</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUBJECTS SECTION -->
+    <section class="subjects-section" id="subjects">
+
+        <div class="section-heading">
+            <span class="section-tag">YOUR LEARNING SPACE</span>
+            <h2>Explore Your Subjects</h2>
+            <p>Choose a subject and start learning today.</p>
+        </div>
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+                type="text"
+                id="subjectSearch"
+                placeholder="Search your subjects..."
+            >
+        </div>
+
+        <div class="subjects-grid" id="subjectsGrid">
+
+            <div class="subject-card purple" data-subject="cd">
+                <div class="subject-icon"><i class="fa-solid fa-code"></i></div>
+                <span class="subject-number">01</span>
+                <h3>CD</h3>
+                <p>Compiler Design</p>
+                <a href="subject.html?name=CD">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card blue" data-subject="wt">
+                <div class="subject-icon"><i class="fa-solid fa-globe"></i></div>
+                <span class="subject-number">02</span>
+                <h3>WT</h3>
+                <p>Web Technologies</p>
+                <a href="subject.html?name=WT">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card pink" data-subject="dsp">
+                <div class="subject-icon"><i class="fa-solid fa-wave-square"></i></div>
+                <span class="subject-number">03</span>
+                <h3>DSP</h3>
+                <p>Digital Signal Processing</p>
+                <a href="subject.html?name=DSP">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card orange" data-subject="ior">
+                <div class="subject-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                <span class="subject-number">04</span>
+                <h3>IOR</h3>
+                <p>Industrial Operations Research</p>
+                <a href="subject.html?name=IOR">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card green" data-subject="coa">
+                <div class="subject-icon"><i class="fa-solid fa-microchip"></i></div>
+                <span class="subject-number">05</span>
+                <h3>COA</h3>
+                <p>Computer Organization & Architecture</p>
+                <a href="subject.html?name=COA">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card cyan" data-subject="wt lab">
+                <div class="subject-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <span class="subject-number">06</span>
+                <h3>WT LAB</h3>
+                <p>Web Technologies Laboratory</p>
+                <a href="subject.html?name=WT%20LAB">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card yellow" data-subject="dsp lab">
+                <div class="subject-icon"><i class="fa-solid fa-flask"></i></div>
+                <span class="subject-number">07</span>
+                <h3>DSP LAB</h3>
+                <p>DSP Laboratory</p>
+                <a href="subject.html?name=DSP%20LAB">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="subject-card violet" data-subject="coa lab">
+                <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
+                <span class="subject-number">08</span>
+                <h3>COA LAB</h3>
+                <p>COA Laboratory</p>
+                <a href="subject.html?name=COA%20LAB">Explore Subject <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+        </div>
+
+        <p id="noResults" hidden>No subjects found.</p>
+
+    </section>
+
+
+    <!-- LATEST UPLOADS -->
+    <section class="uploads-section" id="uploads">
+
+        <div class="section-heading">
+            <span class="section-tag">STAY UPDATED</span>
+            <h2>Recently Uploaded</h2>
+            <p>Latest study materials uploaded by Admin.</p>
+        </div>
+
+        <div class="uploads-grid" id="latestUploads">
+            <p>Loading latest materials...</p>
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-logo">
+            <h2>E2 - SEM2</h2>
+            <p>Your Learning. Your Success.</p>
+        </div>
+
+        <p>© 2026 E2 - SEM2 Learning Hub. All Rights Reserved.</p>
+
+        <a href="#home">
+            Back to Top <i class="fa-solid fa-arrow-up"></i>
+        </a>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+    <script type="module" src="home.js"></script>
+
+</body>
+</html>
