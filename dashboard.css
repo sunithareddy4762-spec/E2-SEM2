@@ -298,3 +298,19 @@ form button:hover {
         padding: 20px;
     }
 }
+
+
+#fileSection {
+    display: block;
+    margin-top: 15px;
+}
+
+#materialFile {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: white;
+    margin-top: 8px;
+}
