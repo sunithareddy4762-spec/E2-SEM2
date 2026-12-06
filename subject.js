@@ -57,8 +57,34 @@ const unitTitle = document.getElementById("unitTitle");
 const materialsList = document.getElementById("materialsList");
 
 
+// SAFE URL CHECK
+function getSafeUrl(value) {
+
+    if (!value || typeof value !== "string") {
+        return null;
+    }
+
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
+            return url.href;
+        }
+
+        return null;
+
+    } catch {
+        return null;
+    }
+}
+
+
 // CHECK SUBJECT
 const fullName = descriptions[subject];
+
 const isLab = Object.prototype.hasOwnProperty.call(
     labSettings,
     subject
@@ -68,6 +94,7 @@ const isLab = Object.prototype.hasOwnProperty.call(
 if (!fullName) {
 
     subjectTitle.textContent = "Subject Not Found";
+
     subjectDescription.textContent =
         "Please return to the homepage.";
 
@@ -106,9 +133,7 @@ if (fullName) {
 
         card.innerHTML = `
             <i class="fa-solid ${isLab ? "fa-flask" : "fa-book-open"}"></i>
-
             <h3>${cardLabel} ${i}</h3>
-
             <p>Explore ${cardLabel} ${i} Materials</p>
         `;
 
@@ -124,7 +149,8 @@ if (fullName) {
 
             unitContent.hidden = false;
 
-            unitTitle.textContent = subject + " - " + cardLabel + " " + i;
+            unitTitle.textContent =
+                subject + " - " + cardLabel + " " + i;
 
             materialsList.textContent = "Loading materials...";
 
@@ -167,6 +193,7 @@ if (fullName) {
                     item.className = "material-item";
 
 
+                    // TITLE
                     const details = document.createElement("div");
 
                     const heading = document.createElement("h3");
@@ -174,10 +201,12 @@ if (fullName) {
                     heading.textContent = data.title || "Untitled";
 
 
+                    // CATEGORY
                     const category = document.createElement("p");
 
                     category.textContent =
                         data.category === "pdf" ? "PDF Material" :
+                        data.category === "image" ? "Image Material" :
                         data.category === "notes" ? "Notes" :
                         data.category === "topics" ? "Topic" :
                         "Study Material";
@@ -188,42 +217,91 @@ if (fullName) {
                     item.appendChild(details);
 
 
+                    // IMAGE MATERIAL
+                    if (data.category === "image") {
+
+                        const imageUrl = getSafeUrl(
+                            data.fileUrl || data.content
+                        );
+
+                        if (imageUrl) {
+
+                            const image = document.createElement("img");
+
+                            image.src = imageUrl;
+
+                            image.alt = data.title || "Study Material";
+
+                            image.loading = "lazy";
+
+                            image.style.display = "block";
+                            image.style.width = "100%";
+                            image.style.maxWidth = "700px";
+                            image.style.height = "auto";
+                            image.style.objectFit = "contain";
+                            image.style.borderRadius = "12px";
+                            image.style.marginTop = "12px";
+
+                            image.onerror = function () {
+                                image.replaceWith(
+                                    document.createTextNode(
+                                        "Unable to display this image."
+                                    )
+                                );
+                            };
+
+                            // Click image to open full image
+                            const imageLink = document.createElement("a");
+
+                            imageLink.href = imageUrl;
+                            imageLink.target = "_blank";
+                            imageLink.rel = "noopener noreferrer";
+
+                            imageLink.appendChild(image);
+
+                            item.appendChild(imageLink);
+
+                        } else {
+
+                            item.append("Invalid image URL");
+
+                        }
+
+                    }
+
+
                     // PDF MATERIAL
-                    if (data.category === "pdf") {
+                    else if (data.category === "pdf") {
 
-                        const link = document.createElement("a");
+                        const pdfUrl = getSafeUrl(
+                            data.fileUrl || data.content
+                        );
 
-                        try {
+                        if (pdfUrl) {
 
-                            const url = new URL(data.content);
+                            const link = document.createElement("a");
 
-                            if (
-                                url.protocol === "https:" ||
-                                url.protocol === "http:"
-                            ) {
+                            link.href = pdfUrl;
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+                            link.textContent = "Open PDF";
 
-                                link.href = url.href;
-                                link.target = "_blank";
-                                link.rel = "noopener noreferrer";
-                                link.textContent = "Open PDF";
+                            link.style.display = "inline-block";
+                            link.style.marginTop = "12px";
 
-                                item.appendChild(link);
+                            item.appendChild(link);
 
-                            } else {
-
-                                item.append("Invalid PDF link");
-
-                            }
-
-                        } catch {
+                        } else {
 
                             item.append("Invalid PDF link");
 
                         }
 
-                    } else {
+                    }
 
-                        // NOTES / TOPICS / CONTENT
+
+                    // NOTES / TOPICS
+                    else {
 
                         const content = document.createElement("p");
 
