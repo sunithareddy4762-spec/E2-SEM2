@@ -24,6 +24,11 @@ const CLOUD_NAME = "xgexx5xh";
 const UPLOAD_PRESET = "e2sem2_upload";
 
 
+// FILE SIZE LIMIT: 10 MB
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+
 // HTML ELEMENTS
 
 const uploadForm = document.getElementById("uploadForm");
@@ -33,7 +38,6 @@ const logoutBtn = document.getElementById("logoutBtn");
 
 const subjectSelect = document.getElementById("subject");
 const unitSelect = document.getElementById("unit");
-
 const categorySelect = document.getElementById("category");
 
 const titleInput = document.getElementById("title");
@@ -50,8 +54,13 @@ const pdfLinkSection = document.getElementById("pdfLinkSection");
 
 const saveBtn = document.getElementById("saveBtn");
 
+const filePreview = document.getElementById("filePreview");
+const imagePreview = document.getElementById("imagePreview");
+const pdfPreview = document.getElementById("pdfPreview");
+const previewFileName = document.getElementById("previewFileName");
 
 let currentUser = null;
+let previewUrl = null;
 
 
 // SUBJECT CONFIGURATION
@@ -77,12 +86,50 @@ fileSection.hidden = true;
 pdfLinkSection.hidden = true;
 
 
+// HELPER: SHOW MESSAGE
+
+function showMessage(message, color = "#7955e8") {
+
+    uploadMessage.textContent = message;
+    uploadMessage.style.color = color;
+
+}
+
+
+// CLEAR FILE PREVIEW
+
+function clearFilePreview() {
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    if (filePreview) {
+        filePreview.style.display = "none";
+    }
+
+    if (imagePreview) {
+        imagePreview.style.display = "none";
+        imagePreview.removeAttribute("src");
+    }
+
+    if (pdfPreview) {
+        pdfPreview.style.display = "none";
+    }
+
+    if (fileMessage) {
+        fileMessage.textContent = "No file selected.";
+    }
+
+}
+
+
 // DYNAMIC UNIT / LAB DROPDOWN
 
 function updateUnitDropdown() {
 
     const subject = subjectSelect.value;
-
     const config = subjectConfig[subject];
 
     unitSelect.replaceChildren();
@@ -90,6 +137,7 @@ function updateUnitDropdown() {
     const firstOption = document.createElement("option");
 
     firstOption.value = "";
+
     firstOption.textContent = config
         ? config.type === "unit"
             ? "Select Unit"
@@ -117,7 +165,9 @@ function updateUnitDropdown() {
         }
 
         unitSelect.appendChild(option);
+
     }
+
 }
 
 subjectSelect.addEventListener("change", updateUnitDropdown);
@@ -130,23 +180,22 @@ function updateCategoryFields() {
     const category = categorySelect.value;
 
     textSection.hidden = false;
-    fileSection.hidden = false;
-    pdfLinkSection.hidden = false;
-
-    materialFile.value = "";
-    pdfLink.value = "";
-
-    fileMessage.textContent =
-        "Select Images or PDF files from your computer.";
+    fileSection.hidden = true;
+    pdfLinkSection.hidden = true;
 
     contentInput.required = false;
     materialFile.required = false;
 
+    clearFilePreview();
+
+    materialFile.value = "";
+    pdfLink.value = "";
+
+    materialFile.accept = "";
+
     if (category === "topics" || category === "notes") {
 
         textSection.hidden = false;
-        fileSection.hidden = true;
-        pdfLinkSection.hidden = true;
 
         contentInput.required = true;
 
@@ -156,7 +205,6 @@ function updateCategoryFields() {
 
         textSection.hidden = true;
         fileSection.hidden = false;
-        pdfLinkSection.hidden = true;
 
         materialFile.accept = "image/*";
         materialFile.required = true;
@@ -170,23 +218,91 @@ function updateCategoryFields() {
         pdfLinkSection.hidden = false;
 
         materialFile.accept = ".pdf,application/pdf";
+
     }
+
 }
 
 categorySelect.addEventListener("change", updateCategoryFields);
 
 
-// FILE NAME DISPLAY
+// FILE SELECTION AND PREVIEW
 
 materialFile.addEventListener("change", () => {
 
+    clearFilePreview();
+
     const file = materialFile.files[0];
 
-    if (file) {
-        fileMessage.textContent = "Selected: " + file.name;
-    } else {
-        fileMessage.textContent = "No file selected.";
+    if (!file) return;
+
+    const category = categorySelect.value;
+
+    if (file.size > MAX_FILE_SIZE) {
+
+        showMessage(
+            "File size must be less than 10 MB.",
+            "red"
+        );
+
+        materialFile.value = "";
+
+        return;
     }
+
+    if (category === "image" && !file.type.startsWith("image/")) {
+
+        showMessage(
+            "Please select a valid image.",
+            "red"
+        );
+
+        materialFile.value = "";
+
+        return;
+    }
+
+    if (
+        category === "pdf" &&
+        file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+
+        showMessage(
+            "Please select a valid PDF.",
+            "red"
+        );
+
+        materialFile.value = "";
+
+        return;
+    }
+
+    if (category !== "image" && category !== "pdf") {
+        return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    filePreview.style.display = "block";
+
+    previewFileName.textContent = "Selected: " + file.name;
+
+    fileMessage.textContent = "File selected successfully.";
+
+    if (category === "image") {
+
+        imagePreview.src = previewUrl;
+        imagePreview.style.display = "block";
+
+    }
+
+    else if (category === "pdf") {
+
+        pdfPreview.style.display = "block";
+
+    }
+
 });
 
 
@@ -203,7 +319,9 @@ onAuthStateChanged(auth, async (user) => {
     } else {
 
         window.location.href = "admin.html";
+
     }
+
 });
 
 
@@ -223,7 +341,9 @@ function isValidUrl(value) {
     } catch {
 
         return false;
+
     }
+
 }
 
 
@@ -234,7 +354,6 @@ async function uploadToCloudinary(file) {
     const formData = new FormData();
 
     formData.append("file", file);
-
     formData.append("upload_preset", UPLOAD_PRESET);
 
     const response = await fetch(
@@ -254,9 +373,11 @@ async function uploadToCloudinary(file) {
         throw new Error(
             result.error?.message || "File upload failed."
         );
+
     }
 
     return result;
+
 }
 
 
@@ -268,23 +389,20 @@ uploadForm.addEventListener("submit", async (e) => {
 
     if (!currentUser) {
 
-        uploadMessage.textContent = "Please login first.";
+        showMessage("Please login first.", "red");
 
         return;
+
     }
 
     const subject = subjectSelect.value;
-
     const unit = Number(unitSelect.value);
-
     const category = categorySelect.value;
 
     const title = titleInput.value.trim();
-
     const content = contentInput.value.trim();
 
     const file = materialFile.files[0];
-
     const existingPdfLink = pdfLink.value.trim();
 
     const config = subjectConfig[subject];
@@ -294,32 +412,29 @@ uploadForm.addEventListener("submit", async (e) => {
 
     if (!config || !unit || unit > config.count) {
 
-        uploadMessage.style.color = "red";
-
-        uploadMessage.textContent =
-            "Please select a valid Unit / Lab / Experiment.";
+        showMessage(
+            "Please select a valid Unit / Lab / Experiment.",
+            "red"
+        );
 
         return;
+
     }
 
     if (!title) {
 
-        uploadMessage.style.color = "red";
-
-        uploadMessage.textContent =
-            "Please enter material title.";
+        showMessage("Please enter material title.", "red");
 
         return;
+
     }
 
     if (!category) {
 
-        uploadMessage.style.color = "red";
-
-        uploadMessage.textContent =
-            "Please select material type.";
+        showMessage("Please select material type.", "red");
 
         return;
+
     }
 
     if (
@@ -327,63 +442,67 @@ uploadForm.addEventListener("submit", async (e) => {
         !content
     ) {
 
-        uploadMessage.style.color = "red";
-
-        uploadMessage.textContent =
-            "Please enter content.";
+        showMessage("Please enter content.", "red");
 
         return;
+
     }
 
     if (category === "image") {
 
         if (!file || !file.type.startsWith("image/")) {
 
-            uploadMessage.style.color = "red";
-
-            uploadMessage.textContent =
-                "Please select a valid image.";
+            showMessage("Please select a valid image.", "red");
 
             return;
+
         }
+
     }
 
     if (category === "pdf") {
 
         if (!file && !existingPdfLink) {
 
-            uploadMessage.style.color = "red";
-
-            uploadMessage.textContent =
-                "Please select a PDF or enter a PDF link.";
+            showMessage(
+                "Please select a PDF or enter a PDF link.",
+                "red"
+            );
 
             return;
+
         }
 
-        if (file && file.type !== "application/pdf") {
+        if (file && file.type !== "application/pdf" &&
+            !file.name.toLowerCase().endsWith(".pdf")) {
 
-            uploadMessage.style.color = "red";
-
-            uploadMessage.textContent =
-                "Please select a valid PDF file.";
+            showMessage("Please select a valid PDF.", "red");
 
             return;
+
         }
 
         if (!file && !isValidUrl(existingPdfLink)) {
 
-            uploadMessage.style.color = "red";
-
-            uploadMessage.textContent =
-                "Please enter a valid PDF URL.";
+            showMessage("Please enter a valid PDF URL.", "red");
 
             return;
+
         }
+
+    }
+
+
+    if (file && file.size > MAX_FILE_SIZE) {
+
+        showMessage("File size must be less than 10 MB.", "red");
+
+        return;
+
     }
 
 
     saveBtn.disabled = true;
-
     saveBtn.textContent = "Please wait...";
 
     try {
@@ -395,26 +514,22 @@ uploadForm.addEventListener("submit", async (e) => {
         let fileName = "";
 
 
-        // UPLOAD IMAGE / PDF
+        // UPLOAD IMAGE / PDF TO CLOUDINARY
 
         if (file) {
 
-            uploadMessage.style.color = "#7955e8";
-
-            uploadMessage.textContent =
-                "Uploading file to Cloudinary...";
+            showMessage(
+                "Uploading file to Cloudinary..."
+            );
 
             const result = await uploadToCloudinary(file);
 
             fileUrl = result.secure_url;
-
             publicId = result.public_id;
-
             resourceType = result.resource_type;
-
             fileFormat = result.format;
-
             fileName = file.name;
+
         }
 
 
@@ -423,51 +538,46 @@ uploadForm.addEventListener("submit", async (e) => {
         if (category === "pdf" && !file) {
 
             fileUrl = existingPdfLink;
+
         }
 
 
         // SAVE TO FIRESTORE
 
-        uploadMessage.textContent =
-            "Saving material to database...";
+        showMessage("Saving material to database...");
 
         await addDoc(collection(db, "materials"), {
 
-            subject: subject,
+            subject,
+            unit,
+            category,
+            title,
 
-            unit: unit,
+            content:
+                category === "topics" || category === "notes"
+                    ? content
+                    : fileUrl,
 
-            category: category,
-
-            title: title,
-
-            content: category === "topics" ||
-                     category === "notes"
-                ? content
-                : fileUrl,
-
-            fileUrl: fileUrl,
-
-            publicId: publicId,
-
-            resourceType: resourceType,
-
-            fileFormat: fileFormat,
-
-            fileName: fileName,
+            fileUrl,
+            publicId,
+            resourceType,
+            fileFormat,
+            fileName,
 
             createdAt: serverTimestamp()
 
         });
 
 
-        uploadMessage.style.color = "#16a36a";
-
-        uploadMessage.textContent =
-            "Material uploaded successfully!";
+        showMessage(
+            "Material uploaded successfully!",
+            "#16a36a"
+        );
 
 
         uploadForm.reset();
+
+        clearFilePreview();
 
         updateUnitDropdown();
 
@@ -480,16 +590,17 @@ uploadForm.addEventListener("submit", async (e) => {
 
         console.error(error);
 
-        uploadMessage.style.color = "red";
-
-        uploadMessage.textContent =
-            error.message || "Upload failed. Please try again.";
+        showMessage(
+            error.message || "Upload failed. Please try again.",
+            "red"
+        );
 
     } finally {
 
         saveBtn.disabled = false;
 
         saveBtn.textContent = "Save Material";
+
     }
 
 });
@@ -518,6 +629,7 @@ async function loadMaterials() {
                 "No materials uploaded yet.";
 
             return;
+
         }
 
 
@@ -540,6 +652,7 @@ async function loadMaterials() {
             } else {
 
                 sectionLabel = `Lab ${data.unit}`;
+
             }
 
 
@@ -584,13 +697,31 @@ async function loadMaterials() {
 
                 image.src = data.fileUrl;
 
-                image.alt = data.title;
-
-                image.className = "material-preview";
+                image.alt = data.title || "Uploaded image";
 
                 image.loading = "lazy";
 
+                image.style.cssText = `
+                    display:block;
+                    width:100%;
+                    max-width:300px;
+                    max-height:220px;
+                    object-fit:contain;
+                    border-radius:10px;
+                    margin:12px 0;
+                `;
+
                 card.appendChild(image);
+
+                const imageLink = document.createElement("a");
+
+                imageLink.href = data.fileUrl;
+                imageLink.target = "_blank";
+                imageLink.rel = "noopener noreferrer";
+                imageLink.textContent = "Open Image";
+
+                card.appendChild(imageLink);
+
             }
 
 
@@ -611,9 +742,15 @@ async function loadMaterials() {
 
                 link.textContent = "Open PDF";
 
-                link.className = "material-link";
+                link.style.cssText = `
+                    display:inline-block;
+                    margin:10px 0;
+                    color:#7955e8;
+                    font-weight:600;
+                `;
 
                 card.appendChild(link);
+
             }
 
 
@@ -632,6 +769,7 @@ async function loadMaterials() {
                     "font-size:13px;color:#51496d;white-space:pre-wrap;";
 
                 card.appendChild(content);
+
             }
 
 
@@ -642,6 +780,7 @@ async function loadMaterials() {
             deleteBtn.textContent = "Delete";
 
             deleteBtn.style.cssText = `
+                display:block;
                 margin-top:12px;
                 padding:9px 18px;
                 border:0;
@@ -669,7 +808,9 @@ async function loadMaterials() {
                     console.error(error);
 
                     alert("Could not delete material.");
+
                 }
+
             });
 
 
@@ -686,7 +827,9 @@ async function loadMaterials() {
 
         materialsList.textContent =
             "Unable to load materials. Check Firestore rules.";
+
     }
+
 }
 
 
@@ -705,5 +848,7 @@ logoutBtn.addEventListener("click", async () => {
         console.error(error);
 
         alert("Logout failed.");
+
     }
+
 });
