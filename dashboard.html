@@ -1,15 +1,21 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>E2 - SEM2 | Admin Dashboard</title>
+
     <link rel="stylesheet" href="dashboard.css">
 </head>
+
 <body>
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
+
         <h2>🎓 E2 - SEM2</h2>
         <p>ADMIN PANEL</p>
 
@@ -17,100 +23,217 @@
         <a href="#upload">Upload Materials</a>
         <a href="index.html">View Website</a>
 
-        <button id="logoutBtn">Logout</button>
+        <button type="button" id="logoutBtn">
+            Logout
+        </button>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
+
+        <!-- HEADER -->
         <header>
+
             <div>
                 <h1>Admin Dashboard</h1>
                 <p>Manage your study materials</p>
             </div>
+
             <span class="admin-badge">Admin</span>
+
         </header>
 
+
+        <!-- WELCOME SECTION -->
         <section class="welcome">
+
             <h2>Welcome Back, Admin! 👋</h2>
-            <p>Manage all your semester learning resources in one place.</p>
+
+            <p>
+                Manage all your semester learning resources.
+            </p>
+
         </section>
 
+
+        <!-- STATISTICS -->
         <section class="stats">
+
             <div class="stat-card">
                 <h3>08</h3>
                 <p>Total Subjects</p>
             </div>
+
             <div class="stat-card">
                 <h3>48</h3>
                 <p>Total Units</p>
             </div>
+
             <div class="stat-card">
-                <h3>03</h3>
+                <h3>04</h3>
                 <p>Material Types</p>
             </div>
+
         </section>
 
+
+        <!-- UPLOAD MATERIALS -->
         <section class="upload-section" id="upload">
+
             <h2>Upload Study Materials</h2>
-            <p>Add topics, notes and PDF links for students.</p>
+
+            <p>
+                Add topics, notes, images and PDF materials.
+            </p>
+
 
             <form id="uploadForm">
 
-                <label>Choose Subject</label>
+                <!-- SUBJECT -->
+                <label for="subject">
+                    Choose Subject
+                </label>
+
                 <select id="subject" required>
+
                     <option value="">Select Subject</option>
+
                     <option value="CD">CD</option>
                     <option value="WT">WT</option>
                     <option value="DSP">DSP</option>
                     <option value="IOR">IOR</option>
                     <option value="COA">COA</option>
+
                     <option value="WT LAB">WT LAB</option>
                     <option value="DSP LAB">DSP LAB</option>
                     <option value="COA LAB">COA LAB</option>
+
                 </select>
 
-                <label>Choose Unit</label>
+
+                <!-- UNIT -->
+                <label for="unit">
+                    Choose Unit / Lab
+                </label>
+
                 <select id="unit" required>
-                    <option value="">Select Unit</option>
-                    <option value="1">Unit 1</option>
-                    <option value="2">Unit 2</option>
-                    <option value="3">Unit 3</option>
-                    <option value="4">Unit 4</option>
-                    <option value="5">Unit 5</option>
-                    <option value="6">Unit 6</option>
+
+                    <option value="">Select Unit / Lab</option>
+
                 </select>
 
-                <label>Material Type</label>
+
+                <!-- MATERIAL TYPE -->
+                <label for="category">
+                    Material Type
+                </label>
+
                 <select id="category" required>
+
                     <option value="">Select Type</option>
+
                     <option value="topics">Topics</option>
                     <option value="notes">Notes</option>
+                    <option value="image">Images</option>
                     <option value="pdf">PDF Materials</option>
+
                 </select>
 
-                <label>Title</label>
-                <input type="text" id="title"
-                    placeholder="Enter material title" required>
 
-                <label>Content / PDF Link</label>
-                <textarea id="content"
-                    placeholder="Enter topic content or Google Drive PDF link"
-                    required></textarea>
+                <!-- MATERIAL TITLE -->
+                <label for="title">
+                    Material Title
+                </label>
 
-                <button type="submit">Save Material</button>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter material title"
+                    required
+                >
+
+
+                <!-- TEXT CONTENT -->
+                <div id="textSection">
+
+                    <label for="content">
+                        Content
+                    </label>
+
+                    <textarea
+                        id="content"
+                        placeholder="Enter topics or notes"
+                    ></textarea>
+
+                </div>
+
+
+                <!-- IMAGE / PDF FILE UPLOAD -->
+<div id="fileSection">
+
+    <label for="materialFile">
+        Choose Image or PDF from Computer
+    </label>
+
+    <input
+        type="file"
+        id="materialFile"
+        accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf"
+    >
+
+    <p id="fileMessage">
+        Select an image or PDF file from your computer.
+    </p>
+
+</div>
+                <!-- PDF LINK -->
+                <div id="pdfLinkSection">
+
+                    <label for="pdfLink">
+                        Or Enter PDF Link
+                    </label>
+
+                    <input
+                        type="url"
+                        id="pdfLink"
+                        placeholder="Paste PDF link here"
+                    >
+
+                </div>
+
+
+                <!-- SAVE BUTTON -->
+                <button type="submit" id="saveBtn">
+                    Save Material
+                </button>
+
                 <p id="uploadMessage"></p>
 
             </form>
+
         </section>
 
+
+        <!-- UPLOADED MATERIALS -->
         <section class="materials-section">
+
             <h2>Uploaded Materials</h2>
+
             <div id="materialsList">
-                <p>Loading materials...</p>
+                Loading materials...
             </div>
+
         </section>
 
     </main>
 
+
+    <!-- JAVASCRIPT -->
     <script type="module" src="dashboard.js"></script>
+
 </body>
+
 </html>
+```
