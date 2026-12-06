@@ -11,10 +11,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const params = new URLSearchParams(window.location.search);
+
 const subject = (params.get("name") || "CD").toUpperCase();
 
 
 // SUBJECT DESCRIPTIONS
+
 const descriptions = {
     "CD": "Compiler Design",
     "WT": "Web Technologies",
@@ -29,6 +31,7 @@ const descriptions = {
 
 
 // LAB CONFIGURATION
+
 const labSettings = {
     "COA LAB": {
         count: 11,
@@ -48,16 +51,22 @@ const labSettings = {
 
 
 // HTML ELEMENTS
+
 const subjectTitle = document.getElementById("subjectTitle");
+
 const subjectDescription = document.getElementById("subjectDescription");
 
 const unitsGrid = document.getElementById("unitsGrid");
+
 const unitContent = document.getElementById("unitContent");
+
 const unitTitle = document.getElementById("unitTitle");
+
 const materialsList = document.getElementById("materialsList");
 
 
 // SAFE URL CHECK
+
 function getSafeUrl(value) {
 
     if (!value || typeof value !== "string") {
@@ -65,6 +74,7 @@ function getSafeUrl(value) {
     }
 
     try {
+
         const url = new URL(value);
 
         if (
@@ -77,12 +87,50 @@ function getSafeUrl(value) {
         return null;
 
     } catch {
+
         return null;
+
     }
+
+}
+
+
+// CREATE DOWNLOAD BUTTON
+
+function createDownloadButton(url, fileName, label) {
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = fileName;
+
+    link.textContent = "⬇ " + label;
+
+    link.style.cssText = `
+        display: inline-block;
+        margin-top: 12px;
+        margin-right: 10px;
+        padding: 10px 18px;
+        background: #7955e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    `;
+
+    // Cross-origin downloads may open instead of downloading.
+    // Cloudinary can also be configured to deliver files as attachments.
+
+    return link;
+
 }
 
 
 // CHECK SUBJECT
+
 const fullName = descriptions[subject];
 
 const isLab = Object.prototype.hasOwnProperty.call(
@@ -107,22 +155,26 @@ if (!fullName) {
         : "Explore 6 units, notes and study materials for " + subject + ".";
 
     document.title = subject + " | E2 - SEM2";
+
 }
 
 
 // NUMBER OF CARDS
+
 const totalCards = isLab
     ? labSettings[subject].count
     : 6;
 
 
 // CARD LABEL
+
 const cardLabel = isLab
     ? labSettings[subject].label
     : "Unit";
 
 
 // CREATE CARDS
+
 if (fullName) {
 
     for (let i = 1; i <= totalCards; i++) {
@@ -139,6 +191,7 @@ if (fullName) {
 
 
         // CARD CLICK
+
         card.addEventListener("click", async function () {
 
             document.querySelectorAll(".unit-card").forEach(item => {
@@ -180,10 +233,12 @@ if (fullName) {
                         cardLabel.toLowerCase() + " yet.";
 
                     return;
+
                 }
 
 
                 // DISPLAY MATERIALS
+
                 snapshot.forEach(documentSnapshot => {
 
                     const data = documentSnapshot.data();
@@ -194,6 +249,7 @@ if (fullName) {
 
 
                     // TITLE
+
                     const details = document.createElement("div");
 
                     const heading = document.createElement("h3");
@@ -202,6 +258,7 @@ if (fullName) {
 
 
                     // CATEGORY
+
                     const category = document.createElement("p");
 
                     category.textContent =
@@ -218,6 +275,7 @@ if (fullName) {
 
 
                     // IMAGE MATERIAL
+
                     if (data.category === "image") {
 
                         const imageUrl = getSafeUrl(
@@ -225,6 +283,8 @@ if (fullName) {
                         );
 
                         if (imageUrl) {
+
+                            // IMAGE PREVIEW
 
                             const image = document.createElement("img");
 
@@ -234,32 +294,55 @@ if (fullName) {
 
                             image.loading = "lazy";
 
-                            image.style.display = "block";
-                            image.style.width = "100%";
-                            image.style.maxWidth = "700px";
-                            image.style.height = "auto";
-                            image.style.objectFit = "contain";
-                            image.style.borderRadius = "12px";
-                            image.style.marginTop = "12px";
+                            image.style.cssText = `
+                                display: block;
+                                width: 100%;
+                                max-width: 700px;
+                                height: auto;
+                                object-fit: contain;
+                                border-radius: 12px;
+                                margin-top: 12px;
+                            `;
 
                             image.onerror = function () {
+
                                 image.replaceWith(
                                     document.createTextNode(
                                         "Unable to display this image."
                                     )
                                 );
+
                             };
 
-                            // Click image to open full image
+
+                            // OPEN IMAGE
+
                             const imageLink = document.createElement("a");
 
                             imageLink.href = imageUrl;
+
                             imageLink.target = "_blank";
+
                             imageLink.rel = "noopener noreferrer";
 
                             imageLink.appendChild(image);
 
                             item.appendChild(imageLink);
+
+
+                            // DOWNLOAD IMAGE
+
+                            const imageName =
+                                data.fileName ||
+                                (data.title || "study-image") + ".jpg";
+
+                            const downloadImage = createDownloadButton(
+                                imageUrl,
+                                imageName,
+                                "Download Image"
+                            );
+
+                            item.appendChild(downloadImage);
 
                         } else {
 
@@ -271,6 +354,7 @@ if (fullName) {
 
 
                     // PDF MATERIAL
+
                     else if (data.category === "pdf") {
 
                         const pdfUrl = getSafeUrl(
@@ -279,17 +363,42 @@ if (fullName) {
 
                         if (pdfUrl) {
 
+                            // OPEN PDF
+
                             const link = document.createElement("a");
 
                             link.href = pdfUrl;
-                            link.target = "_blank";
-                            link.rel = "noopener noreferrer";
-                            link.textContent = "Open PDF";
 
-                            link.style.display = "inline-block";
-                            link.style.marginTop = "12px";
+                            link.target = "_blank";
+
+                            link.rel = "noopener noreferrer";
+
+                            link.textContent = "📄 Open PDF";
+
+                            link.style.cssText = `
+                                display: inline-block;
+                                margin-top: 12px;
+                                margin-right: 10px;
+                                color: #7955e8;
+                                font-weight: 600;
+                            `;
 
                             item.appendChild(link);
+
+
+                            // DOWNLOAD PDF
+
+                            const pdfName =
+                                data.fileName ||
+                                (data.title || "study-material") + ".pdf";
+
+                            const downloadPdf = createDownloadButton(
+                                pdfUrl,
+                                pdfName,
+                                "Download PDF"
+                            );
+
+                            item.appendChild(downloadPdf);
 
                         } else {
 
@@ -301,6 +410,7 @@ if (fullName) {
 
 
                     // NOTES / TOPICS
+
                     else {
 
                         const content = document.createElement("p");
