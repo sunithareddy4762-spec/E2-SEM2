@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,6 +9,34 @@
     <title>E2 - SEM2 | Admin Dashboard</title>
 
     <link rel="stylesheet" href="dashboard.css">
+
+    <style>
+        .file-preview {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px dashed #aaa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .file-preview p {
+            overflow-wrap: anywhere;
+        }
+
+        #materialFile {
+            width: 100%;
+            margin: 12px 0;
+        }
+    </style>
 </head>
 
 <body>
@@ -171,23 +199,50 @@
 
 
                 <!-- IMAGE / PDF FILE UPLOAD -->
-<div id="fileSection">
+                <div id="fileSection">
 
-    <label for="materialFile">
-        Choose Image or PDF from Computer
-    </label>
+                    <label for="materialFile">
+                        Choose Image or PDF
+                    </label>
 
-    <input
-        type="file"
-        id="materialFile"
-        accept="image/png,image/jpeg,image/jpg,image/webp,application/pdf"
-    >
+                    <p>
+                        <small>
+                            Phone: Select photos from Gallery or PDFs from Files.
+                        </small>
+                    </p>
 
-    <p id="fileMessage">
-        Select an image or PDF file from your computer.
-    </p>
+                    <input
+                        type="file"
+                        id="materialFile"
+                        accept="image/*,.pdf,application/pdf"
+                    >
 
-</div>
+                    <p id="fileMessage">
+                        No file selected.
+                    </p>
+
+                    <!-- FILE PREVIEW -->
+                    <div id="filePreview" class="file-preview">
+
+                        <p id="previewFileName"></p>
+
+                        <img
+                            id="imagePreview"
+                            src=""
+                            alt="Selected image preview"
+                            style="display:none;"
+                        >
+
+                        <p id="pdfPreview" style="display:none;">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            PDF file selected.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
                 <!-- PDF LINK -->
                 <div id="pdfLinkSection">
 
@@ -230,10 +285,67 @@
     </main>
 
 
+    <!-- FILE PREVIEW SCRIPT -->
+    <script>
+        const materialFile = document.getElementById("materialFile");
+        const fileMessage = document.getElementById("fileMessage");
+        const filePreview = document.getElementById("filePreview");
+        const previewFileName = document.getElementById("previewFileName");
+        const imagePreview = document.getElementById("imagePreview");
+        const pdfPreview = document.getElementById("pdfPreview");
+
+        let previewUrl = null;
+
+        materialFile.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            imagePreview.style.display = "none";
+            pdfPreview.style.display = "none";
+            filePreview.style.display = "none";
+
+            if (!file) {
+                fileMessage.textContent = "No file selected.";
+                return;
+            }
+
+            fileMessage.textContent = "Selected: " + file.name;
+            previewFileName.textContent = "File: " + file.name;
+            filePreview.style.display = "block";
+
+            previewUrl = URL.createObjectURL(file);
+
+            if (file.type.startsWith("image/")) {
+
+                imagePreview.src = previewUrl;
+                imagePreview.style.display = "block";
+
+            } else if (
+                file.type === "application/pdf" ||
+                file.name.toLowerCase().endsWith(".pdf")
+            ) {
+
+                pdfPreview.style.display = "block";
+
+            } else {
+
+                fileMessage.textContent = "Please select an image or PDF file.";
+                filePreview.style.display = "none";
+                this.value = "";
+
+            }
+
+        });
+    </script>
+
+
     <!-- JAVASCRIPT -->
     <script type="module" src="dashboard.js"></script>
 
 </body>
-
 </html>
-```
